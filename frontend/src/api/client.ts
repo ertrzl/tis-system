@@ -39,10 +39,13 @@ interface RequestOptions {
 }
 
 async function send(path: string, options: RequestOptions, withToken: boolean): Promise<Response> {
+  // Fayl yükləmədə (FormData) Content-Type-ı brauzer özü sərhəddi ilə birlikdə qoyur: əl ilə JSON yazsaq yükləmə sınar.
+  const isForm = options.body instanceof FormData;
+
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
     "Accept-Language": i18n.resolvedLanguage ?? "az"
   };
+  if (!isForm) headers["Content-Type"] = "application/json";
 
   const token = tokenStore.getAccess();
   if (withToken && token) headers.Authorization = `Bearer ${token}`;
@@ -51,7 +54,7 @@ async function send(path: string, options: RequestOptions, withToken: boolean): 
     return await fetch(path, {
       method: options.method ?? "GET",
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body)
+      body: options.body === undefined ? undefined : isForm ? (options.body as FormData) : JSON.stringify(options.body)
     });
   } catch {
     // Server işləmir və ya şəbəkə yoxdur

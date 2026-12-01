@@ -37,8 +37,10 @@ export interface Tenant {
   isPlatform: boolean;
   userCount: number;
   createdAt: string;
-  // Yalnız yaradılma cavabında: ilk adminə dəvət e-poçtu göndərilibmi
+  // Yalnız yaradılma / yenidən göndərmə cavabında: ilk adminə dəvət e-poçtu göndərilibmi
   inviteEmailSent: boolean | null;
+  // Dəvət bağlantısı: yalnız inkişaf (Development) rejimində gəlir
+  inviteLink: string | null;
 }
 
 export interface CreateTenantRequest {
@@ -60,6 +62,34 @@ export interface UserItem {
   role: UserRole;
   invitationPending: boolean;
   createdAt: string;
+  // Yalnız yaratma / dəvəti yenidən göndərmə cavabında
+  inviteEmailSent: boolean | null;
+  inviteLink: string | null;
+}
+
+export type NewUserRole = "Student" | "Teacher" | "Admin";
+
+export interface CreateUserRequest {
+  role: NewUserRole;
+  studentNumber: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+export interface ImportRowResult {
+  row: number;
+  email: string;
+  success: boolean;
+  error: string | null;
+  inviteLink: string | null;
+}
+
+export interface ImportUsersResult {
+  total: number;
+  created: number;
+  failed: number;
+  rows: ImportRowResult[];
 }
 
 export interface PagedResult<T> {
