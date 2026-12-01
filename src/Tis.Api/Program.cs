@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.OpenApi;
 using Serilog;
@@ -43,7 +44,9 @@ builder.Host.UseSerilog((context, services, logger) => logger
 // "Server: Kestrel" başlığı yoxdur: yad adama yalnız hansı proqramdakı boşluğu axtaracağını deyir.
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
-builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
+builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>())
+    // Rol kimi enum-lar JSON-da rəqəm yox ad kimi gəlib gedir ("Student"): oxunaqlıdır və sıra dəyişəndə sınmır.
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>

@@ -12,6 +12,7 @@ public class TenantProfile : Profile
         CreateMap<Tenant, GetTenantDto>()
             .ForMember(dest => dest.IsPlatform, opt => opt.MapFrom(src => src.Code == Tenant.PlatformCode))
             .ForMember(dest => dest.UserCount, opt => opt.Ignore())
-            .ForMember(dest => dest.InviteEmailSent, opt => opt.Ignore());
+            .ForMember(dest => dest.InviteEmailSent, opt => opt.Ignore())
+            .ForMember(dest => dest.InviteLink, opt => opt.Ignore());
     }
 }

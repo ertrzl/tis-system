@@ -33,5 +33,18 @@
   "invite.expired": "Dəvət bağlantısının müddəti bitib. Administratordan yenisini istəyin.",
   "email.invite.subject": "{0}: hesabınızı aktivləşdirin",
   "email.invite.body": "Salam, {0}!\n\n{1} üçün Tələbə İnformasiya Sistemində hesab yaradıldı.\nParolunuzu təyin etmək üçün bağlantıya keçin (bağlantı {2} gün etibarlıdır):\n\n{3}\n\nBu e-poçtu gözləmirdinizsə, onu nəzərə almayın.",
+  "validation.roleInvalid": "Rol düzgün deyil: Tələbə, Müəllim və ya Admin olmalıdır.",
+  "validation.studentNumberRequired": "Tələbə üçün tələbə nömrəsi daxil edilməlidir.",
+  "validation.studentNumberFormat": "Tələbə nömrəsi 3-20 simvol olmalıdır: yalnız hərf, rəqəm və tire.",
+  "validation.studentNumberNotAllowed": "Tələbə nömrəsi yalnız tələbələr üçündür.",
+  "user.emailExists": "Bu e-poçt ünvanı ilə istifadəçi artıq mövcuddur.",
+  "user.studentNumberExists": "Bu tələbə nömrəsi artıq istifadə olunur.",
+  "user.notFound": "İstifadəçi tapılmadı.",
+  "user.alreadyActive": "Bu istifadəçi parolunu artıq təyin edib, dəvət göndərmək lazım deyil.",
+  "import.fileRequired": "CSV faylı seçilməlidir.",
+  "import.empty": "Faylda istifadəçi sətri yoxdur.",
+  "import.tooLarge": "Fayl {0} MB-dan böyük ola bilməz.",
+  "import.tooManyRows": "Bir faylda ən çox {0} istifadəçi ola bilər.",
+  "import.badHeader": "Başlıq sətrində bu sütunlar olmalıdır: {0}.",
   "tenant.notFound": "Universitet tapılmadı."
 }

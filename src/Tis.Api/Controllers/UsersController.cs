@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Tis.Application.Common;
 using Tis.Application.DTOs.Users;
+using Tis.Application.Exceptions;
 using Tis.Application.Interfaces.Services;
 using Tis.Domain.Enums;
 
@@ -17,4 +18,26 @@ public class UsersController(IUserService userService) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<PagedResult<GetUserDto>>> GetPaged([FromQuery] UserQuery query, CancellationToken ct)
         => Ok(await userService.GetPagedAsync(query, ct));
+
+    // Yeni istifadəçi (tələbə, müəllim və ya admin) əlavə edir, ona parol təyin etmə dəvəti göndərir.
+    [HttpPost]
+    public async Task<ActionResult<GetUserDto>> Create(PostUserDto dto, CancellationToken ct)
+        => Ok(await userService.CreateAsync(dto, ct));
+
+    // CSV ilə toplu əlavə (multipart/form-data, sahə adı "file"). Düzgün sətirlər yaradılır, səhvlər sətir-sətir qaytarılır.
+    [HttpPost("import")]
+    [RequestSizeLimit(2_000_000)]
+    public async Task<ActionResult<ImportUsersResultDto>> Import(IFormFile? file, CancellationToken ct)
+    {
+        if (file is null || file.Length == 0)
+            throw new BadRequestException(Loc.T("import.fileRequired"));
+
+        await using var stream = file.OpenReadStream();
+        return Ok(await userService.ImportAsync(stream, ct));
+    }
+
+    // Parolunu hələ təyin etməyən istifadəçiyə dəvəti yenidən göndərir.
+    [HttpPost("{id:int}/invite")]
+    public async Task<ActionResult<GetUserDto>> ResendInvite(int id, CancellationToken ct)
+        => Ok(await userService.ResendInviteAsync(id, ct));
 }

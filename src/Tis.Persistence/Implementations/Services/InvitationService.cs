@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Tis.Application.Interfaces.Services;
 using Tis.Domain.Entities;
@@ -12,9 +13,10 @@ public class InvitationService(
     ITokenService tokenService,
     IEmailSender emailSender,
     IConfiguration configuration,
+    IHostEnvironment environment,
     ILogger<InvitationService> logger) : IInvitationService
 {
-    public async Task<bool> CreateAndSendAsync(User user, string tenantName, CancellationToken ct = default)
+    public async Task<InvitationResult> CreateAndSendAsync(User user, string tenantName, CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
         var days = configuration.GetValue("Auth:InviteDays", 7);
@@ -38,6 +40,9 @@ public class InvitationService(
         var baseUrl = (configuration["App:PublicBaseUrl"] ?? string.Empty).TrimEnd('/');
         var link = $"{baseUrl}/accept-invite?token={token}";
 
+        // Bağlantı API cavabında yalnız Development-də qaytarılır (bax: InvitationResult).
+        var exposedLink = environment.IsDevelopment() ? link : null;
+
         try
         {
             await emailSender.SendAsync(new EmailMessage(
@@ -45,13 +50,13 @@ public class InvitationService(
                 Loc.T("email.invite.subject", tenantName),
                 Loc.T("email.invite.body", user.FirstName, tenantName, days, link)));
 
-            return emailSender.CanDeliver;
+            return new InvitationResult(emailSender.CanDeliver, exposedLink);
         }
         catch (Exception ex)
         {
             // Dəvət yaradılıb: e-poçt uğursuz olsa belə əməliyyat uğurludur, bağlantı sonra təkrar göndərilə bilər.
             logger.LogError(ex, "Invitation e-mail to user {UserId} could not be sent", user.Id);
-            return false;
+            return new InvitationResult(false, exposedLink);
         }
     }
 }

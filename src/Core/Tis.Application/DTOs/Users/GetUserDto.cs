@@ -12,4 +12,8 @@ public class GetUserDto
     // Parol hələ təyin olunmayıb: dəvət gözlənilir.
     public bool InvitationPending { get; set; }
     public DateTime CreatedAt { get; set; }
+
+    // Yalnız yaratma / yenidən göndərmə cavabında doludur.
+    public bool? InviteEmailSent { get; set; }
+    public string? InviteLink { get; set; }   // yalnız Development-də
 }

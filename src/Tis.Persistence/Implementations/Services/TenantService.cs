@@ -62,10 +62,34 @@ public class TenantService(
         await transaction.CommitAsync(ct);
 
         // E-poçt tranzaksiyadan sonra göndərilir: göndərmə uğursuz olsa belə universitet yaradılıb.
-        var emailSent = await invitations.CreateAndSendAsync(admin, tenant.Name, ct);
+        var invite = await invitations.CreateAndSendAsync(admin, tenant.Name, ct);
 
         var result = ToDto(tenant, userCount: 1);
-        result.InviteEmailSent = emailSent;
+        result.InviteEmailSent = invite.EmailSent;
+        result.InviteLink = invite.Link;
+        return result;
+    }
+
+    public async Task<GetTenantDto> ResendAdminInviteAsync(int id, CancellationToken ct = default)
+    {
+        EnsureSuperAdmin();
+
+        var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == id, ct)
+                     ?? throw new NotFoundException(Loc.T("tenant.notFound"));
+
+        // Parolunu hələ təyin etməyən (dəvəti qəbul etməyən) ilk admin. Hamısı artıq daxil ola bilirsə göndərməyə ehtiyac yoxdur.
+        var admin = await db.Users.IgnoreQueryFilters()
+                        .Where(u => u.TenantId == tenant.Id && u.Role == UserRole.Admin && u.PasswordHash == string.Empty)
+                        .OrderBy(u => u.Id)
+                        .FirstOrDefaultAsync(ct)
+                    ?? throw new BadRequestException(Loc.T("user.alreadyActive"));
+
+        var invite = await invitations.CreateAndSendAsync(admin, tenant.Name, ct);
+
+        var userCount = await db.Users.IgnoreQueryFilters().CountAsync(u => u.TenantId == tenant.Id, ct);
+        var result = ToDto(tenant, userCount);
+        result.InviteEmailSent = invite.EmailSent;
+        result.InviteLink = invite.Link;
         return result;
     }
 

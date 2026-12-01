@@ -33,5 +33,18 @@
   "invite.expired": "The invitation link has expired. Ask the administrator for a new one.",
   "email.invite.subject": "{0}: activate your account",
   "email.invite.body": "Hello, {0}!\n\nAn account was created for you in the Student Information System of {1}.\nFollow the link to set your password (the link is valid for {2} days):\n\n{3}\n\nIf you were not expecting this email, you can ignore it.",
+  "validation.roleInvalid": "The role is not valid: it must be Student, Teacher or Admin.",
+  "validation.studentNumberRequired": "The student number is required for a student.",
+  "validation.studentNumberFormat": "The student number must be 3-20 characters: letters, digits and hyphens only.",
+  "validation.studentNumberNotAllowed": "A student number is only for students.",
+  "user.emailExists": "A user with this email address already exists.",
+  "user.studentNumberExists": "This student number is already in use.",
+  "user.notFound": "User not found.",
+  "user.alreadyActive": "This user has already set a password, no invitation is needed.",
+  "import.fileRequired": "A CSV file must be selected.",
+  "import.empty": "The file has no user rows.",
+  "import.tooLarge": "The file cannot be larger than {0} MB.",
+  "import.tooManyRows": "A file can contain at most {0} users.",
+  "import.badHeader": "The header row must contain these columns: {0}.",
   "tenant.notFound": "University not found."
 }

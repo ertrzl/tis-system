@@ -12,4 +12,7 @@ public class GetTenantDto
 
     // Yalnız yaradılma cavabında doludur: ilk adminə dəvət e-poçtunun göndərilib-göndərilmədiyi.
     public bool? InviteEmailSent { get; set; }
+
+    // Dəvət bağlantısı: yalnız Development-də doldurulur (SMTP olmadan axını sınamaq üçün).
+    public string? InviteLink { get; set; }
 }
