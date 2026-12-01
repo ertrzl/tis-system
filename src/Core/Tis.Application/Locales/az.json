@@ -40,6 +40,7 @@
   "user.emailExists": "Bu e-poçt ünvanı ilə istifadəçi artıq mövcuddur.",
   "user.studentNumberExists": "Bu tələbə nömrəsi artıq istifadə olunur.",
   "user.notFound": "İstifadəçi tapılmadı.",
+  "user.cannotDeactivateSelf": "Öz hesabınızı pasif edə bilməzsiniz.",
   "user.alreadyActive": "Bu istifadəçi parolunu artıq təyin edib, dəvət göndərmək lazım deyil.",
   "import.fileRequired": "CSV faylı seçilməlidir.",
   "import.empty": "Faylda istifadəçi sətri yoxdur.",

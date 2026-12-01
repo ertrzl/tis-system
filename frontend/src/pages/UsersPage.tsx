@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
 import type { CreateUserRequest, ImportUsersResult, NewUserRole, PagedResult, UserItem } from "../api/types";
+import { useAuth } from "../auth/useAuth";
 import { AppShell } from "../components/AppShell";
 import { InviteLinkBox } from "../components/InviteLinkBox";
 
@@ -18,6 +19,10 @@ const CSV_TEMPLATE =
 // Server yalnız həmin universitetin qeydlərini qaytarır.
 export function UsersPage() {
   const { t } = useTranslation();
+  const { user: me } = useAuth();
+
+  const [editing, setEditing] = useState<UserItem | null>(null);
+  const [editForm, setEditForm] = useState({ studentNumber: "", firstName: "", lastName: "", email: "" });
 
   const [data, setData] = useState<PagedResult<UserItem> | null>(null);
   const [page, setPage] = useState(1);
@@ -130,6 +135,49 @@ export function UsersPage() {
     }
   }
 
+  function startEdit(user: UserItem) {
+    setError(null);
+    setNotice(null);
+    setPanel("none");
+    setEditing(user);
+    setEditForm({ studentNumber: user.studentNumber ?? "", firstName: user.firstName, lastName: user.lastName, email: user.email });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function handleUpdate(event: FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      await api<UserItem>(`/api/users/${editing.id}`, { method: "PUT", body: editForm });
+      setNotice({ text: t("users.updated"), link: null });
+      setEditing(null);
+      setReload((n) => n + 1);
+    } catch (err) {
+      showError(err);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  // Silmək əvəzinə pasifləşdirilir: istifadəçi daxil ola bilmir, amma tarixçəsi qalır.
+  async function toggleActive(user: UserItem) {
+    if (user.isActive && !window.confirm(t("users.confirmDeactivate", { name: `${user.firstName} ${user.lastName}` }))) return;
+
+    setError(null);
+    setNotice(null);
+
+    try {
+      await api<UserItem>(`/api/users/${user.id}/status`, { method: "PUT", body: { isActive: !user.isActive } });
+      setReload((n) => n + 1);
+    } catch (err) {
+      showError(err);
+    }
+  }
+
   function downloadTemplate() {
     const url = URL.createObjectURL(new Blob([CSV_TEMPLATE], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
@@ -162,6 +210,40 @@ export function UsersPage() {
           <p>{notice.text}</p>
           {notice.link && <InviteLinkBox link={notice.link} />}
         </div>
+      )}
+
+      {editing && (
+        <section className="card">
+          <h2>
+            {t("users.edit")}: {editing.firstName} {editing.lastName} <span className="badge">{t(`roles.${editing.role}`)}</span>
+          </h2>
+          <form className="form-grid" onSubmit={handleUpdate}>
+            {editing.role === "Student" && (
+              <label className="span-2">
+                {t("auth.studentNumber")}
+                <input value={editForm.studentNumber} onChange={(e) => setEditForm({ ...editForm, studentNumber: e.target.value })} required />
+              </label>
+            )}
+            <label>
+              {t("users.firstName")}
+              <input value={editForm.firstName} onChange={(e) => setEditForm({ ...editForm, firstName: e.target.value })} required />
+            </label>
+            <label>
+              {t("users.lastName")}
+              <input value={editForm.lastName} onChange={(e) => setEditForm({ ...editForm, lastName: e.target.value })} required />
+            </label>
+            <label className="span-2">
+              {t("auth.email")}
+              <input type="email" value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} required />
+            </label>
+            <button type="submit" className="primary" disabled={submitting}>
+              {submitting ? t("common.saving") : t("common.save")}
+            </button>
+            <button type="button" onClick={() => setEditing(null)}>
+              {t("common.cancel")}
+            </button>
+          </form>
+        </section>
       )}
 
       {panel === "add" && (
@@ -309,14 +391,29 @@ export function UsersPage() {
                     <td>{u.email}</td>
                     <td>{t(`roles.${u.role}`)}</td>
                     <td>
-                      <span className={u.invitationPending ? "badge badge-wait" : "badge badge-ok"}>
-                        {u.invitationPending ? t("users.pending") : t("users.active")}
-                      </span>
+                      {!u.isActive ? (
+                        <span className="badge badge-off">{t("users.inactive")}</span>
+                      ) : (
+                        <span className={u.invitationPending ? "badge badge-wait" : "badge badge-ok"}>
+                          {u.invitationPending ? t("users.pending") : t("users.active")}
+                        </span>
+                      )}
                     </td>
                     <td className="actions">
-                      {u.invitationPending && (
-                        <button type="button" onClick={() => handleResend(u)}>
-                          {t("users.resend")}
+                      <button type="button" onClick={() => startEdit(u)}>
+                        {t("users.edit")}
+                      </button>{" "}
+                      {u.isActive && u.invitationPending && (
+                        <>
+                          <button type="button" onClick={() => handleResend(u)}>
+                            {t("users.resend")}
+                          </button>{" "}
+                        </>
+                      )}
+                      {/* Admin özünü pasif edə bilməz (server də bunu rədd edir) */}
+                      {u.id !== me?.id && (
+                        <button type="button" onClick={() => toggleActive(u)}>
+                          {u.isActive ? t("users.deactivate") : t("users.activate")}
                         </button>
                       )}
                     </td>

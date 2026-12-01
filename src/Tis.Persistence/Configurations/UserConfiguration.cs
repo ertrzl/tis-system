@@ -14,6 +14,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.LastName).IsRequired().HasMaxLength(100);
         builder.Property(u => u.StudentNumber).HasMaxLength(20);
 
+        // Mövcud istifadəçilər migration-dan sonra da aktiv qalmalıdır (bool-un standart dəyəri false olardı).
+        builder.Property(u => u.IsActive).HasDefaultValue(true);
+
         // E-poçt hər universitetdə ayrı-ayrı unikaldır.
         builder.HasIndex(u => new { u.TenantId, u.Email }).IsUnique();
 

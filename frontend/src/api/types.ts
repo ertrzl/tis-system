@@ -60,6 +60,7 @@ export interface UserItem {
   firstName: string;
   lastName: string;
   role: UserRole;
+  isActive: boolean;
   invitationPending: boolean;
   createdAt: string;
   // Yalnız yaratma / dəvəti yenidən göndərmə cavabında

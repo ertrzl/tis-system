@@ -24,6 +24,16 @@ public class UsersController(IUserService userService) : ControllerBase
     public async Task<ActionResult<GetUserDto>> Create(PostUserDto dto, CancellationToken ct)
         => Ok(await userService.CreateAsync(dto, ct));
 
+    // İstifadəçinin ad, soyad, e-poçt və (tələbədirsə) tələbə nömrəsini düzəldir.
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<GetUserDto>> Update(int id, PutUserDto dto, CancellationToken ct)
+        => Ok(await userService.UpdateAsync(id, dto, ct));
+
+    // İstifadəçini aktiv/pasif edir (silmək əvəzinə: tarixçə qalır). Admin özünü pasif edə bilməz.
+    [HttpPut("{id:int}/status")]
+    public async Task<ActionResult<GetUserDto>> SetStatus(int id, PutUserStatusDto dto, CancellationToken ct)
+        => Ok(await userService.SetStatusAsync(id, dto, ct));
+
     // CSV ilə toplu əlavə (multipart/form-data, sahə adı "file"). Düzgün sətirlər yaradılır, səhvlər sətir-sətir qaytarılır.
     [HttpPost("import")]
     [RequestSizeLimit(2_000_000)]

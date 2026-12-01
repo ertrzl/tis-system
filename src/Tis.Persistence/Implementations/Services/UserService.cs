@@ -68,6 +68,73 @@ public class UserService(
         return await CreateOneAsync(dto, await GetTenantNameAsync(ct), ct);
     }
 
+    public async Task<GetUserDto> UpdateAsync(int id, PutUserDto dto, CancellationToken ct = default)
+    {
+        EnsureAdmin();
+
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct)
+                   ?? throw new NotFoundException(Loc.T("user.notFound"));
+
+        // Əlavə etmədəki qaydalar təkrar işlədilir: mövcud rolla PostUserDto qurulub eyni doğrulayıcıdan keçirilir.
+        var candidate = new PostUserDto
+        {
+            Role = user.Role,
+            StudentNumber = dto.StudentNumber,
+            FirstName = dto.FirstName,
+            LastName = dto.LastName,
+            Email = dto.Email
+        };
+        var validation = await validator.ValidateAsync(candidate, ct);
+        if (!validation.IsValid)
+            throw new BadRequestException(validation.Errors[0].ErrorMessage);
+
+        var email = dto.Email.Trim().ToLowerInvariant();
+        var studentNumber = user.Role == UserRole.Student ? dto.StudentNumber?.Trim().ToUpperInvariant() : null;
+
+        // E-poçt və tələbə nömrəsi universitetdə unikaldır: istifadəçinin özü sayılmır.
+        if (await db.Users.AnyAsync(u => u.Id != id && u.Email == email, ct))
+            throw new ConflictException(Loc.T("user.emailExists"));
+
+        if (studentNumber is not null && await db.Users.AnyAsync(u => u.Id != id && u.StudentNumber == studentNumber, ct))
+            throw new ConflictException(Loc.T("user.studentNumberExists"));
+
+        user.Email = email;
+        user.StudentNumber = studentNumber;
+        user.FirstName = dto.FirstName.Trim();
+        user.LastName = dto.LastName.Trim();
+        await db.SaveChangesAsync(ct);
+
+        return mapper.Map<GetUserDto>(user);
+    }
+
+    public async Task<GetUserDto> SetStatusAsync(int id, PutUserStatusDto dto, CancellationToken ct = default)
+    {
+        EnsureAdmin();
+
+        // Admin özünü pasif etsə universitetdə heç kim idarə edə bilməyə bilər.
+        if (id == currentUser.UserId && !dto.IsActive)
+            throw new BadRequestException(Loc.T("user.cannotDeactivateSelf"));
+
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct)
+                   ?? throw new NotFoundException(Loc.T("user.notFound"));
+
+        user.IsActive = dto.IsActive;
+
+        // Pasif edilən istifadəçinin açıq sessiyaları bağlanır: yenilənmə tokenləri ləğv olunur.
+        if (!dto.IsActive)
+        {
+            var now = DateTime.UtcNow;
+            await db.RefreshTokens
+                .Where(t => t.UserId == user.Id && t.RevokedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct);
+        }
+
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("User {UserId} set to active={Active} by {AdminId}", user.Id, user.IsActive, currentUser.UserId);
+
+        return mapper.Map<GetUserDto>(user);
+    }
+
     public async Task<GetUserDto> ResendInviteAsync(int id, CancellationToken ct = default)
     {
         EnsureAdmin();

@@ -40,6 +40,7 @@
   "user.emailExists": "A user with this email address already exists.",
   "user.studentNumberExists": "This student number is already in use.",
   "user.notFound": "User not found.",
+  "user.cannotDeactivateSelf": "You cannot deactivate your own account.",
   "user.alreadyActive": "This user has already set a password, no invitation is needed.",
   "import.fileRequired": "A CSV file must be selected.",
   "import.empty": "The file has no user rows.",
