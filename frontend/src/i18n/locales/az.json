@@ -1,6 +1,6 @@
 {
   "app": { "title": "Tələbə İnformasiya Sistemi", "subtitle": "Universitetlər üçün ümumi platforma" },
-  "nav": { "dashboard": "Ana səhifə", "students": "Tələbələr", "teachers": "Müəllimlər", "courses": "Fənlər", "grades": "Qiymətlər", "schedule": "Dərs cədvəli", "tenants": "Universitetlər", "users": "İstifadəçilər" },
+  "nav": { "dashboard": "Ana səhifə", "students": "Tələbələr", "teachers": "Müəllimlər", "courses": "Fənlər", "grades": "Qiymətlər", "schedule": "Dərs cədvəli", "tenants": "Universitetlər", "users": "İstifadəçilər", "structure": "Akademik struktur" },
   "auth": {
     "login": "Daxil ol",
     "logout": "Çıxış",
@@ -20,7 +20,8 @@
     "role": "Rol",
     "comingSoon": "Bu bölmə tezliklə əlavə olunacaq.",
     "tenantsHint": "Universitetləri idarə edin və yenisini əlavə edin.",
-    "usersHint": "Universitetinizin istifadəçilərinə baxın."
+    "usersHint": "Universitetinizin istifadəçilərini idarə edin.",
+    "structureHint": "Fakültələr, kafedralar, ixtisaslar və qruplar."
   },
   "tenants": {
     "title": "Universitetlər",
@@ -68,6 +69,8 @@
     "resend": "Dəvəti yenidən göndər",
     "edit": "Düzəlt",
     "updated": "Məlumatlar yeniləndi.",
+    "group": "Qrup",
+    "noGroup": "— qrupa təyin edilməyib —",
     "inactive": "Passiv",
     "deactivate": "Passiv et",
     "activate": "Aktiv et",
@@ -93,6 +96,33 @@
     "hint": "Ən azı 8 simvol: böyük hərf, kiçik hərf və rəqəm.",
     "mismatch": "Parollar eyni deyil.",
     "submit": "Parolu təyin et və daxil ol"
+  },
+  "structure": {
+    "title": "Akademik struktur",
+    "intro": "Fakültənin altında iki qol var: kafedralar (müəllimlər və fənlər üçün) və ixtisaslar (tələbə qrupları üçün).",
+    "empty": "Hələ heç bir fakültə yoxdur. Başlamaq üçün \"Fakültə əlavə et\" düyməsinə basın.",
+    "addFaculty": "Fakültə əlavə et",
+    "newFaculty": "Yeni fakültə",
+    "newDepartment": "Yeni kafedra",
+    "newProgram": "Yeni ixtisas",
+    "newGroup": "Yeni qrup",
+    "add": "Əlavə et",
+    "addGroup": "Qrup əlavə et",
+    "edit": "Düzəliş",
+    "delete": "Sil",
+    "confirmDelete": "\"{{name}}\" silinsin? Bu əməliyyat geri qaytarılmır.",
+    "name": "Ad",
+    "code": "İxtisas kodu",
+    "degree": "Təhsil pilləsi",
+    "duration": "Təhsil müddəti (il)",
+    "admissionYear": "Qəbul ili",
+    "departments": "Kafedralar",
+    "departmentsHint": "Müəllimlər və fənlər kafedralara bağlanacaq.",
+    "programs": "İxtisaslar və qruplar",
+    "programsHint": "Tələbələr ixtisasın qruplarına təyin olunur.",
+    "years": "{{count}} il",
+    "students": "{{count}} tələbə",
+    "degrees": { "Bachelor": "Bakalavr", "Master": "Magistratura", "Doctorate": "Doktorantura" }
   },
   "roles": { "SuperAdmin": "Super admin", "Admin": "Admin", "Teacher": "Müəllim", "Student": "Tələbə" },
   "common": { "language": "Dil", "save": "Yadda saxla", "cancel": "Ləğv et", "loading": "Yüklənir...", "saving": "Saxlanılır...", "copy": "Kopyala", "copied": "Kopyalandı", "inviteLink": "Dəvət bağlantısı (yalnız inkişaf rejimində göstərilir)" }

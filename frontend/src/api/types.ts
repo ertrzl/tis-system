@@ -61,6 +61,8 @@ export interface UserItem {
   lastName: string;
   role: UserRole;
   isActive: boolean;
+  groupId: number | null;
+  groupName: string | null;
   invitationPending: boolean;
   createdAt: string;
   // Yalnız yaratma / dəvəti yenidən göndərmə cavabında
@@ -73,6 +75,7 @@ export type NewUserRole = "Student" | "Teacher" | "Admin";
 export interface CreateUserRequest {
   role: NewUserRole;
   studentNumber: string;
+  groupId: number | null;
   firstName: string;
   lastName: string;
   email: string;
@@ -100,6 +103,39 @@ export interface PagedResult<T> {
   totalCount: number;
   totalPages: number;
   hasMore: boolean;
+}
+
+// ---- Akademik struktur (Admin) ----
+// Fakültə → (Kafedralar) və (İxtisaslar → Qruplar). Kafedra müəllim/fənlər, ixtisas isə tələbə qrupları üçündür.
+
+export type DegreeLevel = "Bachelor" | "Master" | "Doctorate";
+
+export interface GroupNode {
+  id: number;
+  name: string;
+  admissionYear: number;
+  studentCount: number;
+}
+
+export interface ProgramNode {
+  id: number;
+  name: string;
+  code: string | null;
+  degree: DegreeLevel;
+  durationYears: number;
+  groups: GroupNode[];
+}
+
+export interface DepartmentNode {
+  id: number;
+  name: string;
+}
+
+export interface FacultyNode {
+  id: number;
+  name: string;
+  departments: DepartmentNode[];
+  programs: ProgramNode[];
 }
 
 // ---- Dəvət ----

@@ -1,13 +1,37 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
-import type { CreateUserRequest, ImportUsersResult, NewUserRole, PagedResult, UserItem } from "../api/types";
+import type { CreateUserRequest, FacultyNode, ImportUsersResult, NewUserRole, PagedResult, UserItem } from "../api/types";
 import { useAuth } from "../auth/useAuth";
 import { AppShell } from "../components/AppShell";
 import { InviteLinkBox } from "../components/InviteLinkBox";
 
 const PAGE_SIZE = 20;
-const emptyForm: CreateUserRequest = { role: "Student", studentNumber: "", firstName: "", lastName: "", email: "" };
+const emptyForm: CreateUserRequest = { role: "Student", studentNumber: "", groupId: null, firstName: "", lastName: "", email: "" };
+
+interface GroupOption {
+  id: number;
+  label: string;
+}
+
+// Tələbənin qrupunu seçmək üçün açılan siyahı: "İxtisas · Qrup (qəbul ili)". Boş seçim = qrupa təyin edilməyib.
+function GroupSelect({ value, groups, onChange }: { value: number | null; groups: GroupOption[]; onChange: (id: number | null) => void }) {
+  const { t } = useTranslation();
+
+  return (
+    <label className="span-2">
+      {t("users.group")}
+      <select value={value ?? ""} onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}>
+        <option value="">{t("users.noGroup")}</option>
+        {groups.map((g) => (
+          <option key={g.id} value={g.id}>
+            {g.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 // Nümunə CSV: BOM ilə yazılır ki, Excel Azərbaycan hərflərini düzgün açsın.
 const CSV_TEMPLATE =
@@ -22,7 +46,10 @@ export function UsersPage() {
   const { user: me } = useAuth();
 
   const [editing, setEditing] = useState<UserItem | null>(null);
-  const [editForm, setEditForm] = useState({ studentNumber: "", firstName: "", lastName: "", email: "" });
+  const [editForm, setEditForm] = useState<{ studentNumber: string; groupId: number | null; firstName: string; lastName: string; email: string }>({
+    studentNumber: "", groupId: null, firstName: "", lastName: "", email: ""
+  });
+  const [groups, setGroups] = useState<GroupOption[]>([]);
 
   const [data, setData] = useState<PagedResult<UserItem> | null>(null);
   const [page, setPage] = useState(1);
@@ -52,6 +79,19 @@ export function UsersPage() {
       .catch((err) => setError(err instanceof ApiError ? err.message : t("auth.networkError")))
       .finally(() => setLoading(false));
   }, [page, search, reload, t]);
+
+  // Qrup seçimi üçün strukturdakı bütün qruplar (boşdursa siyahı boş qalır, xəta göstərilmir).
+  useEffect(() => {
+    api<FacultyNode[]>("/api/structure")
+      .then((tree) =>
+        setGroups(
+          tree.flatMap((f) =>
+            f.programs.flatMap((p) => p.groups.map((g) => ({ id: g.id, label: `${p.name} · ${g.name} (${g.admissionYear})` })))
+          )
+        )
+      )
+      .catch(() => setGroups([]));
+  }, []);
 
   function showError(err: unknown) {
     setError(err instanceof ApiError ? err.message : t("auth.networkError"));
@@ -83,7 +123,7 @@ export function UsersPage() {
 
     try {
       // Tələbə nömrəsi yalnız tələbə üçündür: digər rollarda boş göndərilir.
-      const body = { ...form, studentNumber: form.role === "Student" ? form.studentNumber : "" };
+      const body = { ...form, studentNumber: form.role === "Student" ? form.studentNumber : "", groupId: form.role === "Student" ? form.groupId : null };
       const created = await api<UserItem>("/api/users", { method: "POST", body });
 
       setNotice(inviteNotice(created));
@@ -140,7 +180,7 @@ export function UsersPage() {
     setNotice(null);
     setPanel("none");
     setEditing(user);
-    setEditForm({ studentNumber: user.studentNumber ?? "", firstName: user.firstName, lastName: user.lastName, email: user.email });
+    setEditForm({ studentNumber: user.studentNumber ?? "", groupId: user.groupId, firstName: user.firstName, lastName: user.lastName, email: user.email });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -224,6 +264,9 @@ export function UsersPage() {
                 <input value={editForm.studentNumber} onChange={(e) => setEditForm({ ...editForm, studentNumber: e.target.value })} required />
               </label>
             )}
+            {editing.role === "Student" && (
+              <GroupSelect value={editForm.groupId} groups={groups} onChange={(id) => setEditForm({ ...editForm, groupId: id })} />
+            )}
             <label>
               {t("users.firstName")}
               <input value={editForm.firstName} onChange={(e) => setEditForm({ ...editForm, firstName: e.target.value })} required />
@@ -270,6 +313,9 @@ export function UsersPage() {
               </label>
             ) : (
               <span />
+            )}
+            {form.role === "Student" && (
+              <GroupSelect value={form.groupId} groups={groups} onChange={(id) => setForm((current) => ({ ...current, groupId: id }))} />
             )}
             <label>
               {t("users.firstName")}
@@ -376,6 +422,7 @@ export function UsersPage() {
                   <th>{t("users.name")}</th>
                   <th>{t("auth.studentNumber")}</th>
                   <th>{t("auth.email")}</th>
+                  <th>{t("users.group")}</th>
                   <th>{t("dashboard.role")}</th>
                   <th>{t("users.status")}</th>
                   <th />
@@ -389,6 +436,7 @@ export function UsersPage() {
                     </td>
                     <td>{u.studentNumber ?? "—"}</td>
                     <td>{u.email}</td>
+                    <td>{u.groupName ?? "—"}</td>
                     <td>{t(`roles.${u.role}`)}</td>
                     <td>
                       {!u.isActive ? (
