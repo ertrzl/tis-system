@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
@@ -59,6 +60,25 @@ public static class ServiceRegistration
                     NameClaimType = "sub",
                     RoleClaimType = TokenService.RoleClaim,
                     ClockSkew = TimeSpan.FromMinutes(1)
+                };
+
+                // İmza və müddət düzgün olsa belə, istifadəçi və ya universitet bu arada pasif edilibsə token qəbul olunmur.
+                bearer.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var principal = context.Principal;
+                        if (!int.TryParse(principal?.FindFirstValue("sub"), out var userId)
+                            || !int.TryParse(principal?.FindFirstValue(TokenService.TenantClaim), out var tenantId))
+                        {
+                            context.Fail("Token claims are missing.");
+                            return;
+                        }
+
+                        var status = context.HttpContext.RequestServices.GetRequiredService<IAccountStatusService>();
+                        if (!await status.IsActiveAsync(userId, tenantId, context.HttpContext.RequestAborted))
+                            context.Fail("The account is not active.");
+                    }
                 };
             });
 

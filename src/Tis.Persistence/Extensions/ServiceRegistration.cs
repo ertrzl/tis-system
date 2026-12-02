@@ -19,6 +19,10 @@ public static class ServiceRegistration
         // IRepository<Faculty>, IRepository<Department>... hamısı bir ümumi sinifdən qurulur.
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
+        // Hesab statusunun qısa müddətli cache-i (bax: IAccountStatusService).
+        services.AddMemoryCache();
+        services.AddScoped<IAccountStatusService, AccountStatusService>();
+
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITenantService, TenantService>();
         services.AddScoped<IUserService, UserService>();

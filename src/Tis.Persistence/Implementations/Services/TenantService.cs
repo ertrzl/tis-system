@@ -13,6 +13,7 @@ public class TenantService(
     TisDbContext db,
     ICurrentUser currentUser,
     IInvitationService invitations,
+    IAccountStatusService accountStatus,
     IMapper mapper) : ITenantService
 {
     public async Task<List<GetTenantDto>> GetAllAsync(CancellationToken ct = default)
@@ -105,6 +106,9 @@ public class TenantService(
 
         tenant.IsActive = dto.IsActive;
         await db.SaveChangesAsync(ct);
+
+        // Universitetin bütün istifadəçilərinin köhnə tokenləri dərhal işləməsin.
+        accountStatus.InvalidateTenant(tenant.Id);
 
         var userCount = await db.Users.IgnoreQueryFilters().CountAsync(u => u.TenantId == tenant.Id, ct);
         return ToDto(tenant, userCount);

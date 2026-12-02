@@ -161,7 +161,36 @@ app.MapControllers().RequireAuthorization();
 // Monitorinq və load balancer üçün: verilənlər bazası cavab verirsə 200 "Healthy", əks halda 503.
 app.MapHealthChecks("/health").AllowAnonymous();
 
-// React-in yönləndirmələri (məs: /login) üçün index.html qaytarılır.
-app.MapFallbackToFile("index.html");
+// Başqa heç bir ünvana uyğun gəlməyən sorğular:
+//  - bilinməyən /api/... ünvanı həmişə 404 (React səhifəsi qaytarılmır, müştəri xətanı görsün);
+//  - React qurulubsa (wwwroot/index.html, Docker-də) onun yönləndirmələri (məs: /login) üçün index.html qaytarılır;
+//  - React qurulmayıbsa (inkişafda sayt Vite-da ayrıca işləyir) API-nin ünvanı açılanda "tapılmadı" yerinə saytın ünvanına
+//    yönləndirilir. Production-da belə yönləndirmə yoxdur: orada sayt həmişə wwwroot-dan verilir.
+var siteBaseUrl = (builder.Configuration["App:PublicBaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
+app.MapFallback(async context =>
+{
+    if (context.Request.Path.StartsWithSegments("/api"))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    var index = app.Environment.WebRootFileProvider.GetFileInfo("index.html");
+    if (index.Exists)
+    {
+        context.Response.ContentType = "text/html; charset=utf-8";
+        context.Response.Headers.CacheControl = "no-cache";
+        await context.Response.SendFileAsync(index);
+        return;
+    }
+
+    if (app.Environment.IsDevelopment() && HttpMethods.IsGet(context.Request.Method))
+    {
+        context.Response.Redirect($"{siteBaseUrl}{context.Request.Path}{context.Request.QueryString}");
+        return;
+    }
+
+    context.Response.StatusCode = StatusCodes.Status404NotFound;
+});
 
 app.Run();
