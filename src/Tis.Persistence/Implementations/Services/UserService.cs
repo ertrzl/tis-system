@@ -20,6 +20,7 @@ public class UserService(
     IMapper mapper,
     IInvitationService invitations,
     IValidator<PostUserDto> validator,
+    IAccountStatusService accountStatus,
     ILogger<UserService> logger) : IUserService
 {
     private const int MaxImportRows = 500;
@@ -130,6 +131,9 @@ public class UserService(
         }
 
         await db.SaveChangesAsync(ct);
+
+        // Köhnə giriş tokeni artıq işləməsin: status cache-i dərhal təmizlənir.
+        accountStatus.InvalidateUser(user.Id);
         logger.LogInformation("User {UserId} set to active={Active} by {AdminId}", user.Id, user.IsActive, currentUser.UserId);
 
         return mapper.Map<GetUserDto>(user);

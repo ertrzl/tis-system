@@ -31,6 +31,9 @@ jobs:
         run: dotnet restore Tis.slnx
       - name: Build (warnings are errors)
         run: dotnet build Tis.slnx --configuration Release --no-restore -warnaserror
+      # Avtomatik testlər (yaddaşdakı SQLite ilə): universitet izolasiyası, giriş/oturum, CSV, doğrulama və s.
+      - name: Test
+        run: dotnet test Tis.slnx --configuration Release --no-build --verbosity normal
       - name: Check for vulnerable NuGet packages
         run: |
           dotnet list Tis.slnx package --vulnerable --include-transitive | tee vulnerable-packages.txt

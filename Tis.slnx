@@ -8,4 +8,7 @@
     <Project Path="src/Core/Tis.Application/Tis.Application.csproj" />
     <Project Path="src/Core/Tis.Domain/Tis.Domain.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tis.Tests/Tis.Tests.csproj" />
+  </Folder>
 </Solution>

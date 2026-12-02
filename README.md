@@ -5,6 +5,7 @@ Azərbaycan universitetləri üçün çoxkurumlu (multi-tenant) tələbə məlum
 - **Backend:** ASP.NET Core (net10.0) + EF Core + SQL Server
 - **Frontend:** React + TypeScript (Vite)
 - **Dillər:** Azərbaycan dili (əsas), İngilis və Rus dilləri
+- **Testlər:** xUnit (100 test), CI-da avtomatik işləyir
 
 ## Qovluq strukturu
 
@@ -20,24 +21,41 @@ tis-system/
     Core/
       Tis.Domain/                Common (BaseEntity), Entities, Enums
       Tis.Application/           Interfaces (Repositories, Services), DTOs, Validators, Exceptions,
-                                 MappingProfiles, Common (Loc, PagedResult), Locales/*.json (API mesajları)
+                                 MappingProfiles, Common (Loc, PagedResult, SimpleCsv), Locales/*.json (API mesajları)
     Tis.Persistence/             TisDbContext, Configurations, Converters, Migrations,
                                  Implementations (Repositories/Generic, Services)
     Tis.Infrastructure/          JWT və token xidməti, CurrentUser, Email (Smtp/Console/Disabled)
     Tis.Api/                     Controllers, Middlewares, Filters, Extensions, Program.cs
+  tests/
+    Tis.Tests/                   xUnit testləri (yaddaşdakı SQLite ilə)
 ```
 
 Asılılıq istiqaməti: `Api → Persistence, Infrastructure → Application → Domain`.
+
+## Rollar və axın
+
+| Rol | Nə edə bilər |
+|-----|--------------|
+| **SuperAdmin** | Platformanın sahibi (`PLATFORM` universiteti). Universitet yaradır (ilk admin ilə), aktiv/passiv edir, ilk adminə dəvəti yenidən göndərir |
+| **Admin** | Öz universitetinin istifadəçilərini idarə edir: tələbə/müəllim/admin əlavə edir (tək-tək və CSV ilə), düzəldir, aktiv/passiv edir, dəvəti yenidən göndərir |
+| **Teacher, Student** | Daxil olurlar (qiymət, davamiyyət və s. sonrakı mərhələlərdə) |
+
+Açıq "Qeydiyyat" səhifəsi **yoxdur**: hesabı universitet açır. İstifadəçi əlavə olunanda ona e-poçtla birdəfəlik **dəvət
+bağlantısı** gedir, parolunu orada özü təyin edir (kimsə, hətta admin belə, parolu bilmir). Tələbələr **tələbə nömrəsi və
+ya e-poçt** ilə, digərləri e-poçtla daxil olur; hər girişdə universitet kodu da yazılır.
 
 ## Hazır altyapı
 
 | Mövzu | Necə işləyir |
 |-------|--------------|
-| Çoxuniversitetlilik | Hər qeyd `TenantId` daşıyır. `TisDbContext` hər sorğunu avtomatik hazırkı istifadəçinin universitetinə görə süzür və yeni qeydə `TenantId` yazır |
+| Çoxuniversitetlilik | Hər qeyd `TenantId` daşıyır. `TisDbContext` hər sorğunu avtomatik hazırkı istifadəçinin universitetinə görə süzür və yeni qeydə `TenantId` yazır. E-poçt və tələbə nömrəsi hər universitetdə ayrı-ayrı unikaldır |
 | Giriş | Universitet kodu + (tələbə nömrəsi **və ya** e-poçt) + parol. JWT giriş tokeni (15 dəq) + yenilənmə tokeni (30 gün) |
 | Yenilənmə tokeni | Bazada yalnız SHA-256 hash-i. Hər istifadədə yenisi ilə əvəz olunur. Köhnəsi təkrar gəlsə, istifadəçinin bütün sessiyaları ləğv olunur |
+| Anlıq hesab yoxlaması | Pasif edilən istifadəçinin və ya universitetin köhnə giriş tokeni də **dərhal** rədd olunur (30 san cache, status dəyişəndə təmizlənir) |
 | Hesab kilidi | Ardıcıl 5 uğursuz parol cəhdindən sonra 15 dəqiqə bağlanır (`Auth` ayarları) |
-| Rate limiting | Giriş/yeniləmə/çıxış: ünvana görə 20/dəq. Qalan sorğular: 600/dəq ("RateLimiting" ayarları) |
+| Dəvət | Birdəfəlik hash-lənmiş token, 7 gün. Bağlantı API cavabında **yalnız Development-də** qaytarılır |
+| CSV idxalı | Vergül/nöqtəli vergül, BOM, dırnaq, Azərbaycan/İngilis/Rus rol adları. Düzgün sətirlər yaranır, səhvlər sətir-sətir bildirilir (maks. 500 sətir) |
+| Rate limiting | Giriş/yeniləmə/çıxış/dəvət: ünvana görə 20/dəq. Qalan sorğular: 600/dəq ("RateLimiting" ayarları) |
 | Doğrulama | FluentValidation, hər DTO üçün bir doğrulayıcı. Xətalar 400 + üç dildə mesaj |
 | Xəta idarəsi | `BaseException` → HTTP statusu (400/401/403/404/409/429). Gözlənilməyən xəta ümumi 500 olur |
 | Loglama | Serilog: konsol + `logs/app-.log` (gündəlik, 14 gün). Hər sətirdə istifadəçi və IP |
@@ -48,7 +66,8 @@ Asılılıq istiqaməti: `Api → Persistence, Infrastructure → Application �
 | Arxa plan | `MaintenanceBackgroundService`: köhnə yenilənmə tokenlərini təmizləyir |
 | Sağlamlıq | `GET /health` (verilənlər bazası cavab verirsə 200). Swagger: `/swagger` (yalnız Development) |
 
-Hələ yoxdur (lazım olanda əlavə olunacaq): fayl yükləmə, parol sıfırlama/dəvət axını, real zamanlı bildirişlər.
+Hələ yoxdur (lazım olanda əlavə olunacaq): **parol sıfırlama** ("Parolumu unutdum", e-poçt tələb edir), akademik struktur
+(fakültə, kafedra, qrup), fənlər, qiymətlər, davamiyyət, fayl yükləmə.
 
 ## Lokalda işə salmaq
 
@@ -66,6 +85,8 @@ dotnet ef database update -p src/Tis.Persistence -s src/Tis.Api
 {
   "Jwt": { "SecretKey": "ən-azı-32-simvolluq-təsadüfi-mətn" },
   "Seed": {
+    "SuperAdminEmail": "superadmin@tis.az",
+    "SuperAdminPassword": "öz-parolunuz",
     "TenantCode": "DEMO",
     "AdminEmail": "admin@demo.az",
     "AdminPassword": "öz-parolunuz",
@@ -75,16 +96,33 @@ dotnet ef database update -p src/Tis.Persistence -s src/Tis.Api
 }
 ```
 
-   `Seed:AdminPassword` təyin olunubsa tətbiq başlayanda ilk universitet və admin yaradılır. `DemoStudent*` verilsə,
-   eyni parolla bir test tələbəsi də yaradılır.
+   Parol təyin olunubsa tətbiq başlayanda müvafiq hesablar yaradılır: `SuperAdminPassword` → `PLATFORM` universiteti və
+   SuperAdmin; `AdminPassword` → nümunə universitet (`DEMO`) və admini; `DemoStudent*` → eyni parolla test tələbəsi.
 
-4. İşə salın: Visual Studio-da yaşıl düymə (API ilə birlikdə Vite də açılır və brauzer açılır) və ya
+4. İşə salın: Visual Studio-da **`Tis.Api`** başlanğıc layihəsi, **`http`** profili və **Debug** konfiqurasiyası ilə yaşıl düymə
+   (API ilə birlikdə Vite də açılır və brauzer saytı göstərir) və ya
 
 ```powershell
 .\start-dev.ps1
 ```
 
+   Sayt `http://localhost:5173`, API `http://localhost:5190`-dadır. API-nin ünvanı (`/`) Development-də saytın ünvanına
+   yönləndirilir.
+
+5. İlk universiteti yaratmaq: `PLATFORM` kodu və SuperAdmin hesabı ilə daxil olun → **Universitetlər** → yeni universitet.
+   Development-də dəvət bağlantısı ekranda göstərilir (SMTP lazım deyil).
+
 Yeni migration: `dotnet ef migrations add <Ad> -p src/Tis.Persistence -s src/Tis.Api -o Contexts/Migrations`
+
+## Testlər
+
+```powershell
+dotnet test
+```
+
+100 test, yaddaşdakı SQLite ilə işləyir (SQL Server lazım deyil). Əhatə: universitet izolasiyası (bir universitetin
+istifadəçisi başqasının məlumatını görmür), unikal indekslər, giriş/hesab kilidi/yenilənmə tokeni/dəvət axını, istifadəçi
+servisi (əlavə, düzəliş, aktiv/passiv, CSV), hesab status cache-i, doğrulayıcılar, CSV oxuyucu, token xidməti.
 
 ## Docker ilə
 
@@ -95,7 +133,7 @@ və http://localhost:8080 ünvanını açın.
 
 | Həftə | Hədəf |
 |-------|-------|
-| 1 | Altyapı (hazır), giriş, **SuperAdmin və universitet yaratma**, istifadəçi əlavə etmə və dəvət axını |
+| 1 | **Hazırdır:** altyapı, giriş, SuperAdmin və universitetlər, istifadəçi idarəsi (əlavə, CSV, düzəliş, aktiv/passiv), dəvət |
 | 2 | Akademik struktur (fakültə, kafedra, ixtisas, qrup), fənlər, semestr, dərs cədvəli |
 | 3 | Davamiyyət, qiymətlər (50+50 balla, qəbul həddi ayarlana bilən), tələbə və müəllim panelləri |
-| 4 | Transkript PDF, elanlar, testlər, deploy, ekran görüntüləri |
+| 4 | Transkript PDF, elanlar, parol sıfırlama (e-poçt), deploy, ekran görüntüləri |
