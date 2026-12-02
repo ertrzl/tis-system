@@ -40,10 +40,16 @@ export function DashboardPage() {
         )}
 
         {user.role === "Admin" && (
-          <Link to="/users" className="card tile tile-link">
-            <h2>{t("nav.users")}</h2>
-            <p className="muted">{t("dashboard.usersHint")}</p>
-          </Link>
+          <>
+            <Link to="/users" className="card tile tile-link">
+              <h2>{t("nav.users")}</h2>
+              <p className="muted">{t("dashboard.usersHint")}</p>
+            </Link>
+            <Link to="/structure" className="card tile tile-link">
+              <h2>{t("nav.structure")}</h2>
+              <p className="muted">{t("dashboard.structureHint")}</p>
+            </Link>
+          </>
         )}
 
         {user.role !== "SuperAdmin" &&

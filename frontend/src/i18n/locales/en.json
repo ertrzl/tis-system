@@ -1,6 +1,6 @@
 {
   "app": { "title": "Student Information System", "subtitle": "A general platform for universities" },
-  "nav": { "dashboard": "Dashboard", "students": "Students", "teachers": "Teachers", "courses": "Courses", "grades": "Grades", "schedule": "Schedule", "tenants": "Universities", "users": "Users" },
+  "nav": { "dashboard": "Dashboard", "students": "Students", "teachers": "Teachers", "courses": "Courses", "grades": "Grades", "schedule": "Schedule", "tenants": "Universities", "users": "Users", "structure": "Academic structure" },
   "auth": {
     "login": "Log in",
     "logout": "Log out",
@@ -20,7 +20,8 @@
     "role": "Role",
     "comingSoon": "This section will be added soon.",
     "tenantsHint": "Manage universities and add a new one.",
-    "usersHint": "View the users of your university."
+    "usersHint": "Manage the users of your university.",
+    "structureHint": "Faculties, departments, programs and groups."
   },
   "tenants": {
     "title": "Universities",
@@ -68,6 +69,8 @@
     "resend": "Resend invitation",
     "edit": "Edit",
     "updated": "The details were updated.",
+    "group": "Group",
+    "noGroup": "— no group —",
     "inactive": "Inactive",
     "deactivate": "Deactivate",
     "activate": "Activate",
@@ -93,6 +96,33 @@
     "hint": "At least 8 characters: an upper-case letter, a lower-case letter and a digit.",
     "mismatch": "The passwords do not match.",
     "submit": "Set password and sign in"
+  },
+  "structure": {
+    "title": "Academic structure",
+    "intro": "A faculty has two branches: departments (for teachers and courses) and programs (for student groups).",
+    "empty": "There are no faculties yet. Press \"Add faculty\" to start.",
+    "addFaculty": "Add faculty",
+    "newFaculty": "New faculty",
+    "newDepartment": "New department",
+    "newProgram": "New program",
+    "newGroup": "New group",
+    "add": "Add",
+    "addGroup": "Add group",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete \"{{name}}\"? This cannot be undone.",
+    "name": "Name",
+    "code": "Program code",
+    "degree": "Degree level",
+    "duration": "Duration (years)",
+    "admissionYear": "Admission year",
+    "departments": "Departments",
+    "departmentsHint": "Teachers and courses will be attached to departments.",
+    "programs": "Programs and groups",
+    "programsHint": "Students are assigned to the groups of a program.",
+    "years": "{{count}} years",
+    "students": "{{count}} students",
+    "degrees": { "Bachelor": "Bachelor", "Master": "Master", "Doctorate": "Doctorate" }
   },
   "roles": { "SuperAdmin": "Super admin", "Admin": "Admin", "Teacher": "Teacher", "Student": "Student" },
   "common": { "language": "Language", "save": "Save", "cancel": "Cancel", "loading": "Loading...", "saving": "Saving...", "copy": "Copy", "copied": "Copied", "inviteLink": "Invitation link (shown in development mode only)" }

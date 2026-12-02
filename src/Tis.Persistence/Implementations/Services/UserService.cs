@@ -34,7 +34,7 @@ public class UserService(
         EnsureAdmin();
 
         // db.Users universitet süzgəci ilə gəlir: admin yalnız öz universitetinin istifadəçilərini görür.
-        IQueryable<User> users = db.Users.AsNoTracking();
+        IQueryable<User> users = db.Users.AsNoTracking().Include(u => u.StudyGroup);
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
@@ -99,11 +99,15 @@ public class UserService(
         if (studentNumber is not null && await db.Users.AnyAsync(u => u.Id != id && u.StudentNumber == studentNumber, ct))
             throw new ConflictException(Loc.T("user.studentNumberExists"));
 
+        await EnsureGroupIsValidAsync(user.Role, dto.GroupId, ct);
+
         user.Email = email;
         user.StudentNumber = studentNumber;
+        user.GroupId = dto.GroupId;
         user.FirstName = dto.FirstName.Trim();
         user.LastName = dto.LastName.Trim();
         await db.SaveChangesAsync(ct);
+        await db.Entry(user).Reference(u => u.StudyGroup).LoadAsync(ct);
 
         return mapper.Map<GetUserDto>(user);
     }
@@ -253,6 +257,8 @@ public class UserService(
         if (studentNumber is not null && await db.Users.AnyAsync(u => u.StudentNumber == studentNumber, ct))
             throw new ConflictException(Loc.T("user.studentNumberExists"));
 
+        await EnsureGroupIsValidAsync(dto.Role, dto.GroupId, ct);
+
         // Boş PasswordHash = dəvət gözlənilir: istifadəçi parolunu bağlantıda özü təyin edir.
         var user = new User
         {
@@ -262,10 +268,12 @@ public class UserService(
             FirstName = dto.FirstName.Trim(),
             LastName = dto.LastName.Trim(),
             Role = dto.Role,
+            GroupId = dto.GroupId,
             PasswordHash = string.Empty
         };
         db.Users.Add(user);
         await db.SaveChangesAsync(ct);
+        await db.Entry(user).Reference(u => u.StudyGroup).LoadAsync(ct); // cavabda qrupun adı görünsün
 
         var invite = await invitations.CreateAndSendAsync(user, tenantName, ct);
 
@@ -273,6 +281,19 @@ public class UserService(
         result.InviteEmailSent = invite.EmailSent;
         result.InviteLink = invite.Link;
         return result;
+    }
+
+    // Qrup yalnız tələbəyə təyin olunur və həmin universitetdə mövcud olmalıdır (süzgəc başqa universitetin qrupunu "tapılmadı" edir).
+    private async Task EnsureGroupIsValidAsync(UserRole role, int? groupId, CancellationToken ct)
+    {
+        if (groupId is null)
+            return;
+
+        if (role != UserRole.Student)
+            throw new BadRequestException(Loc.T("user.groupOnlyForStudents"));
+
+        if (!await db.StudyGroups.AnyAsync(g => g.Id == groupId, ct))
+            throw new BadRequestException(Loc.T("user.groupNotFound"));
     }
 
     private async Task<string> GetTenantNameAsync(CancellationToken ct) =>

@@ -14,6 +14,13 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.LastName).IsRequired().HasMaxLength(100);
         builder.Property(u => u.StudentNumber).HasMaxLength(20);
 
+        // Qrup silinəndə tələbələr silinmir (Restrict): servis əvvəlcə qrupun boş olduğunu yoxlayır.
+        builder.HasOne(u => u.StudyGroup)
+            .WithMany()
+            .HasForeignKey(u => u.GroupId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(u => u.GroupId);
+
         // Mövcud istifadəçilər migration-dan sonra da aktiv qalmalıdır (bool-un standart dəyəri false olardı).
         builder.Property(u => u.IsActive).HasDefaultValue(true);
 

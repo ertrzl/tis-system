@@ -5,7 +5,7 @@ Azərbaycan universitetləri üçün çoxkurumlu (multi-tenant) tələbə məlum
 - **Backend:** ASP.NET Core (net10.0) + EF Core + SQL Server
 - **Frontend:** React + TypeScript (Vite)
 - **Dillər:** Azərbaycan dili (əsas), İngilis və Rus dilləri
-- **Testlər:** xUnit (100 test), CI-da avtomatik işləyir
+- **Testlər:** xUnit (134 test), CI-da avtomatik işləyir
 
 ## Qovluq strukturu
 
@@ -37,12 +37,27 @@ Asılılıq istiqaməti: `Api → Persistence, Infrastructure → Application �
 | Rol | Nə edə bilər |
 |-----|--------------|
 | **SuperAdmin** | Platformanın sahibi (`PLATFORM` universiteti). Universitet yaradır (ilk admin ilə), aktiv/passiv edir, ilk adminə dəvəti yenidən göndərir |
-| **Admin** | Öz universitetinin istifadəçilərini idarə edir: tələbə/müəllim/admin əlavə edir (tək-tək və CSV ilə), düzəldir, aktiv/passiv edir, dəvəti yenidən göndərir |
+| **Admin** | Öz universitetinin istifadəçilərini idarə edir: tələbə/müəllim/admin əlavə edir (tək-tək və CSV ilə), düzəldir, aktiv/passiv edir, dəvəti yenidən göndərir. **Akademik strukturu** qurur və tələbələri qruplara təyin edir |
 | **Teacher, Student** | Daxil olurlar (qiymət, davamiyyət və s. sonrakı mərhələlərdə) |
 
 Açıq "Qeydiyyat" səhifəsi **yoxdur**: hesabı universitet açır. İstifadəçi əlavə olunanda ona e-poçtla birdəfəlik **dəvət
 bağlantısı** gedir, parolunu orada özü təyin edir (kimsə, hətta admin belə, parolu bilmir). Tələbələr **tələbə nömrəsi və
 ya e-poçt** ilə, digərləri e-poçtla daxil olur; hər girişdə universitet kodu da yazılır.
+
+## Akademik struktur
+
+Fakültənin altında **iki ayrı qol** var (Azərbaycan universitetlərində belədir):
+
+```
+Fakültə
+ ├─ Kafedralar   → müəllimlər və fənlər buraya bağlanacaq
+ └─ İxtisaslar   → tələbə qrupları buraya bağlıdır
+      └─ Qruplar (qəbul ili ilə)  ← tələbələr buraya təyin olunur
+```
+
+Admin hamısını **Akademik struktur** səhifəsində ağac kimi görür və idarə edir (`/api/structure`). Qaydalar: ad eyni
+valideynin altında unikaldır (böyük/kiçik hərf fərq etmir), altında nəsə olan qeyd silinmir (409), tələbə yalnız bir
+qrupda ola bilər və qrup yalnız tələbələrə təyin olunur. Hər universitetin strukturu tamamilə ayrıdır.
 
 ## Hazır altyapı
 
@@ -66,8 +81,8 @@ ya e-poçt** ilə, digərləri e-poçtla daxil olur; hər girişdə universitet 
 | Arxa plan | `MaintenanceBackgroundService`: köhnə yenilənmə tokenlərini təmizləyir |
 | Sağlamlıq | `GET /health` (verilənlər bazası cavab verirsə 200). Swagger: `/swagger` (yalnız Development) |
 
-Hələ yoxdur (lazım olanda əlavə olunacaq): **parol sıfırlama** ("Parolumu unutdum", e-poçt tələb edir), akademik struktur
-(fakültə, kafedra, qrup), fənlər, qiymətlər, davamiyyət, fayl yükləmə.
+Hələ yoxdur (lazım olanda əlavə olunacaq): **parol sıfırlama** ("Parolumu unutdum", e-poçt tələb edir), müəllimlərin
+kafedraya təyini, fənlər, qiymətlər, davamiyyət, fayl yükləmə.
 
 ## Lokalda işə salmaq
 
@@ -120,9 +135,10 @@ Yeni migration: `dotnet ef migrations add <Ad> -p src/Tis.Persistence -s src/Tis
 dotnet test
 ```
 
-100 test, yaddaşdakı SQLite ilə işləyir (SQL Server lazım deyil). Əhatə: universitet izolasiyası (bir universitetin
+134 test, yaddaşdakı SQLite ilə işləyir (SQL Server lazım deyil). Əhatə: universitet izolasiyası (bir universitetin
 istifadəçisi başqasının məlumatını görmür), unikal indekslər, giriş/hesab kilidi/yenilənmə tokeni/dəvət axını, istifadəçi
-servisi (əlavə, düzəliş, aktiv/passiv, CSV), hesab status cache-i, doğrulayıcılar, CSV oxuyucu, token xidməti.
+servisi (əlavə, düzəliş, aktiv/passiv, CSV), akademik struktur (ağac, ad təkrarı, silmə qaydaları, qrup təyini), hesab
+status cache-i, doğrulayıcılar, CSV oxuyucu, token xidməti. Azərbaycan dilindəki "I/ı" problemi üçün reqressiya testi də var.
 
 ## Docker ilə
 
@@ -134,6 +150,6 @@ və http://localhost:8080 ünvanını açın.
 | Həftə | Hədəf |
 |-------|-------|
 | 1 | **Hazırdır:** altyapı, giriş, SuperAdmin və universitetlər, istifadəçi idarəsi (əlavə, CSV, düzəliş, aktiv/passiv), dəvət |
-| 2 | Akademik struktur (fakültə, kafedra, ixtisas, qrup), fənlər, semestr, dərs cədvəli |
+| 2 | **Akademik struktur hazırdır** (fakültə, kafedra, ixtisas, qrup, tələbənin qrupu). Sırada: müəllim-kafedra, fənlər, semestr, dərs cədvəli |
 | 3 | Davamiyyət, qiymətlər (50+50 balla, qəbul həddi ayarlana bilən), tələbə və müəllim panelləri |
 | 4 | Transkript PDF, elanlar, parol sıfırlama (e-poçt), deploy, ekran görüntüləri |

@@ -125,3 +125,23 @@ td.wrap { white-space: normal; min-width: 14rem; }
 .link-row button { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 0.4rem 0.9rem; font-weight: 600; }
 .link-row button:hover { background: var(--bg); }
 details summary { cursor: pointer; font-weight: 600; margin: 0.5rem 0; }
+
+/* Akademik struktur */
+.faculty h2 { margin: 0; }
+.node-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.node-head h3 { margin: 0; font-size: 1rem; }
+.node-actions { display: inline-flex; gap: 0.4rem; }
+.node-actions button, .node-head > button, .items .add-row button {
+  border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 0.25rem 0.7rem; font-size: 0.85rem;
+}
+.node-actions button:hover, .node-head > button:hover, .items .add-row button:hover { background: var(--bg); }
+.branches { display: grid; grid-template-columns: 1fr 2fr; gap: 1.25rem; margin-top: 1rem; }
+@media (max-width: 760px) { .branches { grid-template-columns: 1fr; } }
+.branch { border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem; background: #fafbfd; }
+.branch .small { margin: 0.25rem 0 0.5rem; }
+.items { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.items li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 0.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+.items li.add-row { background: transparent; border: 0; padding: 0; justify-content: flex-start; }
+.program { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed var(--border); }
+.program:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.items.nested { margin-left: 1rem; }

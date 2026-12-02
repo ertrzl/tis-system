@@ -18,6 +18,7 @@ public class UserProfile : Profile
         CreateMap<User, GetUserDto>()
             .ForMember(dest => dest.Role, opt => opt.MapFrom(src => src.Role.ToString()))
             .ForMember(dest => dest.InvitationPending, opt => opt.MapFrom(src => src.PasswordHash == string.Empty))
+            .ForMember(dest => dest.GroupName, opt => opt.MapFrom(src => src.StudyGroup != null ? src.StudyGroup.Name : null))
             .ForMember(dest => dest.InviteEmailSent, opt => opt.Ignore())
             .ForMember(dest => dest.InviteLink, opt => opt.Ignore());
     }

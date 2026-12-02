@@ -4,6 +4,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AcceptInvitePage } from "./pages/AcceptInvitePage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
+import { StructurePage } from "./pages/StructurePage";
 import { TenantsPage } from "./pages/TenantsPage";
 import { UsersPage } from "./pages/UsersPage";
 
@@ -35,6 +36,14 @@ function App() {
             element={
               <ProtectedRoute roles={["Admin"]}>
                 <UsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/structure"
+            element={
+              <ProtectedRoute roles={["Admin"]}>
+                <StructurePage />
               </ProtectedRoute>
             }
           />

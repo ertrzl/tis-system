@@ -20,6 +20,8 @@ public class TisDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Faculty> Faculties => Set<Faculty>();
     public DbSet<Department> Departments => Set<Department>();
+    public DbSet<Program> Programs => Set<Program>();
+    public DbSet<StudyGroup> StudyGroups => Set<StudyGroup>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<UserInvitation> UserInvitations => Set<UserInvitation>();
 
