@@ -15,6 +15,10 @@ public class User : TenantEntity
     public string LastName { get; set; } = string.Empty;
     public UserRole Role { get; set; }
 
+    // Pasif istifadəçi daxil ola bilmir və açıq sessiyası bağlanır. Silmək əvəzinə pasifləşdirilir: tələbənin qiymət və
+    // davamiyyət tarixçəsi qalmalıdır.
+    public bool IsActive { get; set; } = true;
+
     // Hesab kilidi: ardıcıl uğursuz parol cəhdlərini sayır; həddi aşanda LockoutEnd-ə qədər giriş bağlanır.
     public int FailedLoginCount { get; set; }
     public DateTime? LockoutEnd { get; set; }

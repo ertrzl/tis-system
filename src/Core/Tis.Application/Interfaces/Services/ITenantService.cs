@@ -12,4 +12,7 @@ public interface ITenantService
 
     // Universiteti aktiv/passiv edir. Passiv universitetin istifadəçiləri daxil ola bilmir.
     Task<GetTenantDto> SetStatusAsync(int id, PutTenantStatusDto dto, CancellationToken ct = default);
+
+    // İlk adminə dəvəti yenidən göndərir (bağlantı itibsə və ya vaxtı bitibsə). Admin parolunu artıq təyin edibsə 400.
+    Task<GetTenantDto> ResendAdminInviteAsync(int id, CancellationToken ct = default);
 }

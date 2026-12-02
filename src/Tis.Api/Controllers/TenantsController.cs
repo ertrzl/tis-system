@@ -21,6 +21,11 @@ public class TenantsController(ITenantService tenantService) : ControllerBase
     public async Task<ActionResult<GetTenantDto>> Create(PostTenantDto dto, CancellationToken ct)
         => Ok(await tenantService.CreateAsync(dto, ct));
 
+    // İlk adminə dəvəti yenidən göndərir (bağlantı itibsə və ya vaxtı bitibsə).
+    [HttpPost("{id:int}/resend-admin-invite")]
+    public async Task<ActionResult<GetTenantDto>> ResendAdminInvite(int id, CancellationToken ct)
+        => Ok(await tenantService.ResendAdminInviteAsync(id, ct));
+
     // Universiteti aktiv/passiv edir.
     [HttpPut("{id:int}/status")]
     public async Task<ActionResult<GetTenantDto>> SetStatus(int id, PutTenantStatusDto dto, CancellationToken ct)

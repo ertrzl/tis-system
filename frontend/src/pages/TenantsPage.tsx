@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
 import type { CreateTenantRequest, Tenant } from "../api/types";
 import { AppShell } from "../components/AppShell";
+import { InviteLinkBox } from "../components/InviteLinkBox";
 
 const emptyForm: CreateTenantRequest = { code: "", name: "", adminEmail: "", adminFirstName: "", adminLastName: "" };
 
@@ -15,7 +16,7 @@ export function TenantsPage() {
   const [form, setForm] = useState<CreateTenantRequest>(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; link: string | null } | null>(null);
 
   useEffect(() => {
     api<Tenant[]>("/api/tenants")
@@ -37,16 +38,30 @@ export function TenantsPage() {
     try {
       const created = await api<Tenant>("/api/tenants", { method: "POST", body: form });
       setTenants((current) => [...current, created].sort((a, b) => a.name.localeCompare(b.name)));
-      setNotice(
-        created.inviteEmailSent
+      setNotice({
+        text: created.inviteEmailSent
           ? t("tenants.inviteSent", { email: form.adminEmail })
-          : t("tenants.inviteNotSent", { email: form.adminEmail })
-      );
+          : t("tenants.inviteNotSent", { email: form.adminEmail }),
+        link: created.inviteLink
+      });
       setForm(emptyForm);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t("auth.networkError"));
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  // İlk adminin dəvət bağlantısı itibsə və ya vaxtı bitibsə yenisi göndərilir (admin parolunu təyin edibsə server 400 qaytarır).
+  async function resendInvite(tenant: Tenant) {
+    setError(null);
+    setNotice(null);
+
+    try {
+      const result = await api<Tenant>(`/api/tenants/${tenant.id}/resend-admin-invite`, { method: "POST" });
+      setNotice({ text: t("tenants.inviteResent", { name: tenant.name }), link: result.inviteLink });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t("auth.networkError"));
     }
   }
 
@@ -76,9 +91,10 @@ export function TenantsPage() {
         </p>
       )}
       {notice && (
-        <p className="notice" role="status">
-          {notice}
-        </p>
+        <div className="notice" role="status">
+          <p>{notice.text}</p>
+          {notice.link && <InviteLinkBox link={notice.link} />}
+        </div>
       )}
 
       <section className="card">
@@ -143,9 +159,14 @@ export function TenantsPage() {
                   <td>{new Date(tenant.createdAt).toLocaleDateString(i18n.language)}</td>
                   <td className="actions">
                     {!tenant.isPlatform && (
-                      <button type="button" onClick={() => toggleStatus(tenant)}>
-                        {tenant.isActive ? t("tenants.deactivate") : t("tenants.activate")}
-                      </button>
+                      <>
+                        <button type="button" onClick={() => resendInvite(tenant)}>
+                          {t("tenants.resendInvite")}
+                        </button>{" "}
+                        <button type="button" onClick={() => toggleStatus(tenant)}>
+                          {tenant.isActive ? t("tenants.deactivate") : t("tenants.activate")}
+                        </button>
+                      </>
                     )}
                   </td>
                 </tr>

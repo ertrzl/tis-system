@@ -17,6 +17,8 @@ public class UserProfile : Profile
         // Parol təyin olunmayıbsa (boş hash), istifadəçi hələ dəvəti qəbul etməyib.
         CreateMap<User, GetUserDto>()
             .ForMember(dest => dest.Role, opt => opt.MapFrom(src => src.Role.ToString()))
-            .ForMember(dest => dest.InvitationPending, opt => opt.MapFrom(src => src.PasswordHash == string.Empty));
+            .ForMember(dest => dest.InvitationPending, opt => opt.MapFrom(src => src.PasswordHash == string.Empty))
+            .ForMember(dest => dest.InviteEmailSent, opt => opt.Ignore())
+            .ForMember(dest => dest.InviteLink, opt => opt.Ignore());
     }
 }

@@ -45,7 +45,8 @@ public class AuthService(
             : await users.FirstOrDefaultAsync(u => u.StudentNumber == identifier.ToUpperInvariant(), ct);
 
         // Parol hələ təyin olunmayıb (dəvət qəbul edilməyib): daxil olmaq olmaz. Eyni ümumi mesaj qaytarılır.
-        if (user is null || string.IsNullOrEmpty(user.PasswordHash))
+        // Pasif istifadəçi də eyni ümumi mesajı alır (hesabın mövcudluğu bilinməsin).
+        if (user is null || string.IsNullOrEmpty(user.PasswordHash) || !user.IsActive)
             throw new UnauthorizedException(Loc.T("auth.invalidCredentials"));
 
         // Hesab bağlıdırsa parola baxılmır belə: doğru parol da müddət bitənə qədər qəbul edilmir.
@@ -100,7 +101,7 @@ public class AuthService(
         if (stored.ExpiresAt <= now)
             throw new UnauthorizedException(Loc.T("auth.invalidRefresh"));
 
-        var user = await db.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Id == stored.UserId, ct)
+        var user = await db.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Id == stored.UserId && u.IsActive, ct)
                    ?? throw new UnauthorizedException(Loc.T("auth.invalidRefresh"));
 
         // Universitet bu arada deaktiv edilibsə sessiya davam etmir.
@@ -166,7 +167,7 @@ public class AuthService(
             throw new BadRequestException(Loc.T("invite.expired"));
 
         // Bağlantıya basan şəxs hələ giriş etməyib: universitet süzgəci söndürülür.
-        var user = await db.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Id == invitation.UserId, ct)
+        var user = await db.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Id == invitation.UserId && u.IsActive, ct)
                    ?? throw new BadRequestException(Loc.T("invite.invalid"));
 
         var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == user.TenantId && t.IsActive, ct)

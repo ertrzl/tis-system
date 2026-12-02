@@ -39,6 +39,8 @@
     "platform": "Platforma",
     "activate": "Aktiv et",
     "deactivate": "Passiv et",
+    "resendInvite": "Dəvəti yenidən göndər",
+    "inviteResent": "\"{{name}}\" adminine dəvət yenidən göndərildi.",
     "confirmDeactivate": "\"{{name}}\" passiv ediləcək: onun bütün istifadəçiləri daxil ola bilməyəcək. Davam edilsin?",
     "inviteSent": "Universitet yaradıldı. {{email}} ünvanına dəvət e-poçtu göndərildi.",
     "inviteNotSent": "Universitet yaradıldı, lakin {{email}} ünvanına e-poçt göndərilə bilmədi (SMTP qurulmayıb)."
@@ -55,7 +57,33 @@
     "total": "Cəmi: {{count}}",
     "prev": "Əvvəlki",
     "next": "Növbəti",
-    "page": "Səhifə {{page}} / {{pages}}"
+    "page": "Səhifə {{page}} / {{pages}}",
+    "add": "İstifadəçi əlavə et",
+    "addSubmit": "Əlavə et və dəvət göndər",
+    "addHint": "İstifadəçiyə parolunu təyin etmək üçün e-poçtla dəvət bağlantısı göndəriləcək.",
+    "firstName": "Ad",
+    "lastName": "Soyad",
+    "inviteSent": "İstifadəçi əlavə olundu. {{email}} ünvanına dəvət göndərildi.",
+    "inviteNotSent": "İstifadəçi əlavə olundu, lakin {{email}} ünvanına e-poçt göndərilə bilmədi (SMTP qurulmayıb).",
+    "resend": "Dəvəti yenidən göndər",
+    "edit": "Düzəlt",
+    "updated": "Məlumatlar yeniləndi.",
+    "inactive": "Passiv",
+    "deactivate": "Passiv et",
+    "activate": "Aktiv et",
+    "confirmDeactivate": "\"{{name}}\" passiv ediləcək: daxil ola bilməyəcək, amma tarixçəsi qalacaq. Davam edilsin?",
+    "resent": "Dəvət {{email}} ünvanına yenidən göndərildi.",
+    "resentNotSent": "Yeni dəvət yaradıldı, lakin {{email}} ünvanına e-poçt göndərilə bilmədi (SMTP qurulmayıb).",
+    "importCsv": "CSV ilə toplu əlavə",
+    "importHint": "Fayldakı başlıq sətri: role, studentNumber, firstName, lastName, email. Rol: Student, Teacher və ya Admin (Tələbə, Müəllim də olar). Tələbə nömrəsi yalnız tələbələr üçündür. Ayırıcı vergül və ya nöqtəli vergül ola bilər. Ən çox 500 sətir.",
+    "chooseFile": "CSV faylı seçin",
+    "chooseFileFirst": "Əvvəlcə CSV faylı seçin.",
+    "upload": "Yüklə",
+    "downloadTemplate": "Nümunə faylı yüklə",
+    "importSummary": "Cəmi {{total}} sətir: {{created}} istifadəçi əlavə olundu, {{failed}} sətir səhvlidir.",
+    "row": "Sətir",
+    "reason": "Səbəb",
+    "importLinks": "Dəvət bağlantıları (yalnız inkişaf rejimində)"
   },
   "invite": {
     "title": "Hesabınızı aktivləşdirin",
@@ -67,5 +95,5 @@
     "submit": "Parolu təyin et və daxil ol"
   },
   "roles": { "SuperAdmin": "Super admin", "Admin": "Admin", "Teacher": "Müəllim", "Student": "Tələbə" },
-  "common": { "language": "Dil", "save": "Yadda saxla", "cancel": "Ləğv et", "loading": "Yüklənir...", "saving": "Saxlanılır..." }
+  "common": { "language": "Dil", "save": "Yadda saxla", "cancel": "Ləğv et", "loading": "Yüklənir...", "saving": "Saxlanılır...", "copy": "Kopyala", "copied": "Kopyalandı", "inviteLink": "Dəvət bağlantısı (yalnız inkişaf rejimində göstərilir)" }
 }

@@ -39,6 +39,8 @@
     "platform": "Platform",
     "activate": "Activate",
     "deactivate": "Deactivate",
+    "resendInvite": "Resend invitation",
+    "inviteResent": "The invitation was resent to the admin of \"{{name}}\".",
     "confirmDeactivate": "\"{{name}}\" will be deactivated: none of its users will be able to sign in. Continue?",
     "inviteSent": "University created. An invitation e-mail was sent to {{email}}.",
     "inviteNotSent": "University created, but the e-mail to {{email}} could not be sent (SMTP is not configured)."
@@ -55,7 +57,33 @@
     "total": "Total: {{count}}",
     "prev": "Previous",
     "next": "Next",
-    "page": "Page {{page}} / {{pages}}"
+    "page": "Page {{page}} / {{pages}}",
+    "add": "Add user",
+    "addSubmit": "Add and send invitation",
+    "addHint": "An invitation link will be e-mailed so the user can set their password.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "inviteSent": "User added. An invitation was sent to {{email}}.",
+    "inviteNotSent": "User added, but the e-mail to {{email}} could not be sent (SMTP is not configured).",
+    "resend": "Resend invitation",
+    "edit": "Edit",
+    "updated": "The details were updated.",
+    "inactive": "Inactive",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "confirmDeactivate": "\"{{name}}\" will be deactivated: they will not be able to sign in, but their history is kept. Continue?",
+    "resent": "The invitation was resent to {{email}}.",
+    "resentNotSent": "A new invitation was created, but the e-mail to {{email}} could not be sent (SMTP is not configured).",
+    "importCsv": "Bulk add from CSV",
+    "importHint": "Header row: role, studentNumber, firstName, lastName, email. Role: Student, Teacher or Admin. A student number is only for students. The delimiter can be a comma or a semicolon. At most 500 rows.",
+    "chooseFile": "Choose a CSV file",
+    "chooseFileFirst": "Choose a CSV file first.",
+    "upload": "Upload",
+    "downloadTemplate": "Download sample file",
+    "importSummary": "{{total}} rows: {{created}} users added, {{failed}} rows failed.",
+    "row": "Row",
+    "reason": "Reason",
+    "importLinks": "Invitation links (development mode only)"
   },
   "invite": {
     "title": "Activate your account",
@@ -67,5 +95,5 @@
     "submit": "Set password and sign in"
   },
   "roles": { "SuperAdmin": "Super admin", "Admin": "Admin", "Teacher": "Teacher", "Student": "Student" },
-  "common": { "language": "Language", "save": "Save", "cancel": "Cancel", "loading": "Loading...", "saving": "Saving..." }
+  "common": { "language": "Language", "save": "Save", "cancel": "Cancel", "loading": "Loading...", "saving": "Saving...", "copy": "Copy", "copied": "Copied", "inviteLink": "Invitation link (shown in development mode only)" }
 }
