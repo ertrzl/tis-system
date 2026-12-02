@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi;
 using Serilog;
 using Tis.Api.Extensions;
@@ -46,7 +47,17 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>())
     // Rol kimi enum-lar JSON-da rəqəm yox ad kimi gəlib gedir ("Student"): oxunaqlıdır və sıra dəyişəndə sınmır.
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    // JSON-un özü oxunmayanda (yanlış enum dəyəri, rəqəm yerinə mətn...) ASP.NET-in ingiliscə ProblemDetails cavabı əvəzinə
+    // digər xətalarla eyni forma və istifadəçinin dili: { statusCode, message, errors }.
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState
+            .Where(entry => entry.Value?.Errors.Count > 0)
+            .ToDictionary(entry => entry.Key.TrimStart('$', '.'), _ => new[] { Loc.T("common.validationFailed") });
+
+        return new BadRequestObjectResult(new { statusCode = 400, message = Loc.T("common.validationFailed"), errors });
+    });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>

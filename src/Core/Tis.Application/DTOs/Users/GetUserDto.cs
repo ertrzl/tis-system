@@ -11,6 +11,9 @@ public class GetUserDto
 
     public bool IsActive { get; set; }
 
+    public int? GroupId { get; set; }
+    public string? GroupName { get; set; }
+
     // Parol hələ təyin olunmayıb: dəvət gözlənilir.
     public bool InvitationPending { get; set; }
     public DateTime CreatedAt { get; set; }

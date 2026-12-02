@@ -49,9 +49,10 @@ namespace Tis.Persistence.Contexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FacultyId");
-
                     b.HasIndex("TenantId");
+
+                    b.HasIndex("FacultyId", "Name")
+                        .IsUnique();
 
                     b.ToTable("Departments");
                 });
@@ -80,9 +81,55 @@ namespace Tis.Persistence.Contexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId");
+                    b.HasIndex("TenantId", "Name")
+                        .IsUnique();
 
                     b.ToTable("Faculties");
+                });
+
+            modelBuilder.Entity("Tis.Domain.Entities.Program", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Degree")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DurationYears")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("FacultyId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Programs");
                 });
 
             modelBuilder.Entity("Tis.Domain.Entities.RefreshToken", b =>
@@ -136,6 +183,44 @@ namespace Tis.Persistence.Contexts.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("Tis.Domain.Entities.StudyGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdmissionYear")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("ProgramId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("ProgramId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Groups", (string)null);
                 });
 
             modelBuilder.Entity("Tis.Domain.Entities.Tenant", b =>
@@ -197,6 +282,9 @@ namespace Tis.Persistence.Contexts.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -229,6 +317,8 @@ namespace Tis.Persistence.Contexts.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
 
                     b.HasIndex("TenantId", "Email")
                         .IsUnique();
@@ -286,7 +376,7 @@ namespace Tis.Persistence.Contexts.Migrations
                     b.HasOne("Tis.Domain.Entities.Faculty", "Faculty")
                         .WithMany("Departments")
                         .HasForeignKey("FacultyId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Tis.Domain.Entities.Tenant", "Tenant")
@@ -311,13 +401,58 @@ namespace Tis.Persistence.Contexts.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("Tis.Domain.Entities.User", b =>
+            modelBuilder.Entity("Tis.Domain.Entities.Program", b =>
                 {
+                    b.HasOne("Tis.Domain.Entities.Faculty", "Faculty")
+                        .WithMany("Programs")
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Tis.Domain.Entities.Tenant", "Tenant")
                         .WithMany()
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Faculty");
+
+                    b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("Tis.Domain.Entities.StudyGroup", b =>
+                {
+                    b.HasOne("Tis.Domain.Entities.Program", "Program")
+                        .WithMany("Groups")
+                        .HasForeignKey("ProgramId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tis.Domain.Entities.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Program");
+
+                    b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("Tis.Domain.Entities.User", b =>
+                {
+                    b.HasOne("Tis.Domain.Entities.StudyGroup", "StudyGroup")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Tis.Domain.Entities.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("StudyGroup");
 
                     b.Navigation("Tenant");
                 });
@@ -325,6 +460,13 @@ namespace Tis.Persistence.Contexts.Migrations
             modelBuilder.Entity("Tis.Domain.Entities.Faculty", b =>
                 {
                     b.Navigation("Departments");
+
+                    b.Navigation("Programs");
+                });
+
+            modelBuilder.Entity("Tis.Domain.Entities.Program", b =>
+                {
+                    b.Navigation("Groups");
                 });
 #pragma warning restore 612, 618
         }

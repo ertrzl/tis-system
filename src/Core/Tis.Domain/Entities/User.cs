@@ -15,6 +15,10 @@ public class User : TenantEntity
     public string LastName { get; set; } = string.Empty;
     public UserRole Role { get; set; }
 
+    // Tələbənin qrupu. Yalnız tələbələrdə dolu ola bilər; boş = hələ qrupa təyin edilməyib.
+    public int? GroupId { get; set; }
+    public StudyGroup? StudyGroup { get; set; }
+
     // Pasif istifadəçi daxil ola bilmir və açıq sessiyası bağlanır. Silmək əvəzinə pasifləşdirilir: tələbənin qiymət və
     // davamiyyət tarixçəsi qalmalıdır.
     public bool IsActive { get; set; } = true;
